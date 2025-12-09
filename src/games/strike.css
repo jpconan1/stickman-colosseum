@@ -1,0 +1,407 @@
+/* ===== STRIKE GAME ===== */
+.strike-game {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    background: radial-gradient(circle at center, #1a1a2e 0%, #000 100%);
+    overflow: hidden;
+}
+
+.strike-lanes {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 100%;
+    display: flex;
+    justify-content: space-between;
+}
+
+.lane {
+    position: relative;
+    width: 250px;
+    height: 100%;
+    border-left: 2px solid rgba(255, 255, 255, 0.05);
+    border-right: 2px solid rgba(255, 255, 255, 0.05);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(100, 108, 255, 0.05) 100%);
+    transition: background 0.1s;
+}
+
+.lane::after {
+    /* Lane track line */
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    z-index: 1;
+}
+
+.lane.active {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(255, 255, 255, 0.1) 100%);
+    box-shadow: 0 0 30px rgba(100, 108, 255, 0.1) inset;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.lane.punching {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 255, 255, 0.15) 100%);
+    box-shadow: 0 0 50px rgba(0, 255, 255, 0.2) inset;
+}
+
+.lane.kicking {
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(255, 0, 85, 0.15) 100%);
+    box-shadow: 0 0 50px rgba(255, 0, 85, 0.2) inset;
+}
+
+.hit-zone {
+    position: absolute;
+    top: 50%;
+    /* Start of bottom half */
+    left: 0;
+    width: 100%;
+    height: 50%;
+    /* Gradient: Transparent top to opaque bottom */
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.2) 100%);
+    box-shadow: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 2;
+}
+
+.key-hint {
+    position: absolute;
+    bottom: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    opacity: 0.7;
+}
+
+.hint-arrow {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 0 10px var(--primary-color);
+}
+
+.hint-action {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin-top: 5px;
+}
+
+/* Lane Specifics */
+.left-lane .hint-arrow {
+    text-shadow: 0 0 10px var(--accent-color);
+    color: var(--accent-color);
+}
+
+.right-lane .hint-arrow {
+    text-shadow: 0 0 10px var(--secondary-color);
+    color: var(--secondary-color);
+}
+
+/* Targets */
+.target {
+    position: absolute;
+    left: 50%;
+    /* Centered in lane */
+    width: 80px;
+    height: 80px;
+    transform: translate(-50%, -50%);
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2rem;
+    z-index: 10;
+    border: 3px solid white;
+    box-shadow: 0 0 15px currentColor;
+    background: rgba(0, 0, 0, 0.8);
+}
+
+/* Icons */
+.icon {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 900;
+    font-size: 2.5rem;
+    line-height: 1;
+}
+
+.icon-z {
+    transform: skewX(15deg);
+    /* Slant right */
+    display: inline-block;
+}
+
+.icon-x {
+    transform: skewX(-15deg);
+    /* Slant left */
+    display: inline-block;
+}
+
+/* Removed old .icon-down */
+
+#target-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.target.left {
+    left: calc(50vw - 150px);
+}
+
+.target.right {
+    left: calc(50vw + 150px);
+}
+
+.target-high {
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+    box-shadow: 0 0 20px var(--accent-color);
+}
+
+.target-low {
+    color: var(--secondary-color);
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 20px var(--secondary-color);
+}
+
+/* Down Target (Arrow Shape) */
+/* Down Target (Arrow Shape) */
+.target-down-arrow {
+    /* Base Arrow Styles */
+    border: none;
+    color: black;
+    /* Text color */
+
+    /* Arrow Shape */
+    clip-path: polygon(20% 0%, 80% 0%,
+            80% 50%, 100% 50%,
+            50% 100%,
+            0% 50%, 20% 50%);
+
+    /* Adjust size for shape */
+    width: 100px;
+    height: 100px;
+    border-radius: 0;
+}
+
+/* Down Z (Blue/Accent) */
+.target-down-z.target-down-arrow {
+    background: var(--accent-color);
+    box-shadow: 0 0 20px var(--accent-color);
+}
+
+/* Down X (Red/Secondary) */
+.target-down-x.target-down-arrow {
+    background: var(--secondary-color);
+    box-shadow: 0 0 20px var(--secondary-color);
+}
+
+.icon-letter {
+    font-size: 2.5rem;
+    font-weight: 900;
+    margin-top: -10px;
+    /* Shift up slightly to center visually in arrow */
+}
+
+/* Hit Animation */
+.target.hit-anim {
+    animation: targetHit 0.2s ease-out forwards;
+}
+
+@keyframes targetHit {
+    0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: translate(-50%, -50%) scale(1.5);
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(2);
+        opacity: 0;
+    }
+}
+
+/* Miss Animation */
+.target.miss-anim {
+    animation: targetMiss 0.4s ease-in forwards;
+    background: red;
+}
+
+@keyframes targetMiss {
+    0% {
+        transform: translate(-50%, -50%) rotate(0);
+    }
+
+    100% {
+        transform: translate(-50%, 100px) rotate(45deg);
+        opacity: 0;
+    }
+}
+
+/* Feedback Text */
+#feedback-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+}
+
+.feedback-text {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-weight: 900;
+    font-size: 2rem;
+    animation: feedbackPop 0.8s ease-out forwards;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.feedback-text.perfect {
+    color: #ffaa00;
+    font-size: 3rem;
+    text-shadow: 0 0 20px #ffaa00;
+}
+
+.feedback-text.great {
+    color: var(--accent-color);
+}
+
+.feedback-text.bad {
+    color: #555;
+    font-size: 1.5rem;
+}
+
+@keyframes feedbackPop {
+    0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 0;
+    }
+
+    20% {
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-50%, -100%) scale(1);
+        opacity: 0;
+    }
+}
+
+/* Combo Display */
+.combo-counter {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #ffd700;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    margin-right: 2rem;
+    /* Spacing from score */
+}
+
+.combo-counter.pulse {
+    animation: comboPulse 0.2s ease-out;
+}
+
+@keyframes comboPulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.5);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Shake Effect */
+.shake .strike-lanes {
+    animation: laneShake 0.4s cubic-bezier(.36, .07, .19, .97) both;
+}
+
+@keyframes laneShake {
+
+    10%,
+    90% {
+        transform: translateX(calc(-50% - 10px));
+    }
+
+    20%,
+    80% {
+        transform: translateX(calc(-50% + 10px));
+    }
+
+    30%,
+    50%,
+    70% {
+        transform: translateX(calc(-50% - 10px));
+    }
+
+    40%,
+    60% {
+        transform: translateX(calc(-50% + 10px));
+    }
+}
+
+.strike-title {
+    font-size: 5rem;
+    font-weight: 900;
+    color: var(--accent-color);
+    text-shadow: 0 0 30px var(--accent-color);
+    letter-spacing: -2px;
+    margin-bottom: 2rem;
+    font-style: italic;
+    transform: skewX(-10deg);
+}
+
+.start-prompt {
+    margin-top: 3rem;
+    font-size: 1.2rem;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.instructions {
+    text-align: left;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 2rem;
+    border-radius: 1rem;
+    border: 1px solid var(--glass-border);
+}
+
+.instructions p {
+    margin: 0.5rem 0;
+    font-size: 1.2rem;
+}
+
+.death-reason {
+    font-size: 1.5rem;
+    color: #ff4444;
+    margin: 1rem 0;
+    font-weight: bold;
+    text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+    text-transform: uppercase;
+}

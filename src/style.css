@@ -1,0 +1,1361 @@
+:root {
+  --bg-color: #050505;
+  --text-color: #f0f0f0;
+  --primary-color: #ff0000;
+  --secondary-color: #cc0000;
+  --accent-color: #ffffff;
+  --font-family: 'Outfit', sans-serif;
+  /* Keep Outfit but use bolder weights */
+  --panel-bg: rgba(20, 20, 20, 0.95);
+  --border-color: #333333;
+  --scanline-color: rgba(255, 255, 255, 0.03);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  /* Gritty Grid Background */
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+#app {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.title-screen,
+.menu-screen {
+  margin: auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 0;
+}
+
+/* Typography */
+h1 {
+  font-size: 5rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-style: italic;
+  letter-spacing: -4px;
+  line-height: 0.9;
+  color: var(--text-color);
+  text-shadow:
+    4px 4px 0px var(--primary-color),
+    -2px -2px 0px #333;
+  margin-bottom: 3rem;
+  text-align: center;
+  transform: skewX(-5deg);
+}
+
+h2 {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Buttons */
+.btn {
+  background: #000;
+  border: 3px solid var(--text-color);
+  color: var(--text-color);
+  padding: 1rem 3rem;
+  font-size: 1.5rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-style: italic;
+  cursor: pointer;
+  transition: all 0.1s ease;
+  border-radius: 0;
+  /* Square edges for Flash look */
+  position: relative;
+  box-shadow: 5px 5px 0px var(--primary-color);
+}
+
+.btn:hover {
+  background: var(--text-color);
+  color: #000;
+  box-shadow: 2px 2px 0px var(--primary-color);
+  transform: translate(3px, 3px);
+}
+
+.btn:active {
+  transform: translate(5px, 5px);
+  box-shadow: none;
+}
+
+.btn.danger {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+  box-shadow: 5px 5px 0px #333;
+}
+
+.btn.danger:hover {
+  background: var(--primary-color);
+  color: #000;
+}
+
+/* Animations */
+@keyframes titleFloat {
+
+  0%,
+  100% {
+    transform: skewX(-5deg) translateY(0);
+  }
+
+  50% {
+    transform: skewX(-5deg) translateY(-5px);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+  opacity: 0;
+}
+
+@keyframes perfectFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5) rotate(-10deg);
+  }
+
+  10% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.5) rotate(0deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -80%) scale(1);
+  }
+}
+
+/* Tutorial Overlay */
+#tutorial-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(5px);
+}
+
+#tutorial-overlay.hidden {
+  display: none;
+}
+
+.tutorial-content {
+  background: rgba(20, 20, 30, 0.9);
+  padding: 2rem;
+  border-radius: 1rem;
+  border: 1px solid var(--accent-color);
+  text-align: center;
+  max-width: 80%;
+  box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+}
+
+/* Character Stats Display */
+/* Character Stats Display */
+.character-stats {
+  background: var(--panel-bg);
+  border: 3px solid var(--primary-color);
+  border-radius: 0;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.5);
+  transform: skewX(-5deg);
+  min-width: 300px;
+}
+
+.character-stats h2 {
+  margin: 0 0 1rem 0;
+  font-size: 2rem;
+  color: var(--text-color);
+  text-align: center;
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 0.5rem;
+}
+
+.power-level {
+  font-size: 1.5rem;
+  color: var(--primary-color);
+  margin-bottom: 1rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.75rem;
+  background: #000;
+  border: 1px solid #333;
+}
+
+.stat-name {
+  font-size: 0.9rem;
+  color: #888;
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--text-color);
+}
+
+/* Game Button Styles */
+.game-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  min-width: 300px;
+  background: rgb(20, 20, 20);
+  margin-bottom: 15px;
+  /* Added spacing */
+}
+
+.game-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-style: italic;
+  color: var(--text-color);
+}
+
+.game-desc {
+  font-size: 0.9rem;
+  color: #aaa;
+  font-family: monospace;
+}
+
+.high-score {
+  font-size: 0.9rem;
+  color: var(--primary-color);
+  margin-top: 0.5rem;
+  font-weight: bold;
+}
+
+#tutorial-text {
+  color: #fff;
+  font-size: 1.5rem;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--primary-color);
+  opacity: 0.6;
+  pointer-events: none;
+  animation: fallDown 5s linear infinite;
+}
+
+@keyframes fallDown {
+  0% {
+    transform: translateY(-10vh) rotate(0deg);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: translateY(110vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* --- Defend Game Styles --- */
+.game-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ui-layer {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 100%;
+  padding: 0 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+}
+
+.score {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--accent-color);
+  text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+}
+
+.btn.small {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+}
+
+.game-area {
+  width: 800px;
+  height: 400px;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 2px solid var(--glass-border);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* Center the player */
+  padding: 0;
+  /* Remove padding as we use absolute positioning for enemy */
+}
+
+/* Player */
+.player {
+  width: 60px;
+  height: 120px;
+  background: var(--primary-color);
+  position: relative;
+  transition: all 0.1s;
+  box-shadow: 0 0 20px var(--primary-color);
+}
+
+.player .shield {
+  position: absolute;
+  width: 10px;
+  height: 80px;
+  background: var(--accent-color);
+  right: -20px;
+  top: 20px;
+  opacity: 0;
+  transition: all 0.1s;
+  box-shadow: 0 0 15px var(--accent-color);
+}
+
+/* Stances */
+.player.blocking-high {
+  height: 120px;
+  /* Standing */
+  transform: skewX(5deg);
+}
+
+.player.blocking-high .shield {
+  opacity: 1;
+  top: 10px;
+  height: 60px;
+}
+
+.player.blocking-low {
+  height: 80px;
+  /* Crouching */
+}
+
+.player.blocking-low .shield {
+  opacity: 1;
+  top: 10px;
+  /* Relative to crouched height */
+  height: 60px;
+}
+
+.player.block-success {
+  filter: brightness(2);
+  transform: translateX(-5px);
+}
+
+.player.perfect-block {
+  filter: brightness(3) drop-shadow(0 0 20px var(--accent-color)) drop-shadow(0 0 30px var(--accent-color));
+  animation: perfectPulse 0.4s ease-out;
+}
+
+@keyframes perfectPulse {
+
+  0%,
+  100% {
+    filter: brightness(3) drop-shadow(0 0 20px var(--accent-color));
+  }
+
+  50% {
+    filter: brightness(4) drop-shadow(0 0 30px var(--accent-color)) drop-shadow(0 0 40px var(--accent-color));
+  }
+}
+
+/* Perfect Block Text */
+.perfect-text {
+  position: absolute;
+  font-size: 3rem;
+  font-weight: 900;
+  color: var(--accent-color);
+  text-shadow: 0 0 20px var(--accent-color), 0 0 40px var(--accent-color);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.player.hit {
+  background: var(--secondary-color);
+  transform: rotate(-90deg) translateY(50px);
+  box-shadow: 0 0 30px var(--secondary-color);
+}
+
+/* Enemy */
+.enemy {
+  width: 60px;
+  height: 140px;
+  background: #444;
+  position: absolute;
+  /* Absolute positioning relative to game-area */
+  right: 200px;
+  /* Default to right side */
+  bottom: 0;
+  transition: all 0.2s;
+}
+
+.enemy .weapon {
+  position: absolute;
+  width: 100px;
+  height: 10px;
+  background: var(--secondary-color);
+  left: -80px;
+  top: 40px;
+  opacity: 0;
+  transform-origin: right center;
+  transition: all 0.1s;
+}
+
+/* Enemy Animations */
+/* High Attack - Overhead Cleaver */
+.enemy.attacking-high .weapon {
+  opacity: 1;
+  top: -50px;
+  left: -90px;
+  height: 80px;
+  width: 24px;
+  border-radius: 100% 10% 0 0;
+  /* Cleaver shape */
+  transform-origin: bottom right;
+  background: var(--secondary-color);
+  box-shadow: 0 0 20px var(--secondary-color);
+  animation: overheadSwing 0.6s linear forwards;
+}
+
+@keyframes overheadSwing {
+  0% {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.5);
+  }
+
+  10% {
+    opacity: 1;
+    transform: rotate(0deg);
+    /* Raised Position */
+  }
+
+  50% {
+    transform: rotate(0deg);
+    /* WAIT (300ms) */
+  }
+
+  100% {
+    transform: rotate(-90deg);
+    /* SWING (Hit) */
+  }
+}
+
+/* Mid Attack - Spear Thrust */
+/* Mid Attack - Spear Thrust */
+.enemy.attacking-mid .weapon {
+  opacity: 1;
+  top: 60px;
+  left: -140px;
+  height: 16px;
+  /* Thicker for visibility */
+  width: 140px;
+  transform: rotate(0deg);
+  background: var(--secondary-color);
+  box-shadow: 0 0 30px var(--secondary-color), 0 0 50px rgba(255, 0, 0, 0.8);
+  /* Longer duration for fade out */
+  animation: spearThrust 0.5s ease-out forwards;
+}
+
+@keyframes spearThrust {
+  0% {
+    width: 0px;
+    opacity: 1;
+    filter: brightness(3);
+    box-shadow: 0 0 40px var(--secondary-color), 0 0 60px rgba(255, 0, 0, 1);
+  }
+
+  15% {
+    width: 140px;
+    opacity: 1;
+    filter: brightness(1.5);
+  }
+
+  60% {
+    width: 140px;
+    opacity: 1;
+  }
+
+  100% {
+    width: 140px;
+    opacity: 0;
+  }
+}
+
+/* Low Attack - Leg Sweep */
+.enemy.attacking-low .weapon {
+  opacity: 1;
+  top: 130px;
+  left: -100px;
+  height: 10px;
+  width: 100px;
+  transform: rotate(0deg);
+  box-shadow: 0 0 20px var(--secondary-color);
+  animation: legSweep 0.5s ease-out forwards;
+}
+
+@keyframes legSweep {
+  0% {
+    transform: translateX(50px) rotate(0deg);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateX(0) rotate(-10deg);
+    opacity: 1;
+  }
+}
+
+/* Teleport Uppercut */
+.enemy.attacking-teleport-uppercut .weapon {
+  opacity: 1;
+  top: 60px;
+  left: -90px;
+  height: 80px;
+  width: 20px;
+  border-radius: 50% 50% 0 0;
+  transform-origin: bottom center;
+  background: linear-gradient(to top, var(--secondary-color), var(--accent-color));
+  box-shadow: 0 0 30px var(--accent-color);
+  animation: uppercut 0.4s ease-out forwards;
+}
+
+@keyframes uppercut {
+  0% {
+    transform: translateY(80px) translateX(0px) rotate(0deg);
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(-20px) translateX(-30px) rotate(-15deg);
+  }
+
+  100% {
+    transform: translateY(-30px) translateX(-30px) rotate(-20deg);
+    opacity: 1;
+  }
+}
+
+/* Controls Hint */
+.controls-hint {
+  margin-top: 2rem;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.key {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: bold;
+  color: white;
+}
+
+/* Overlay */
+#message-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  backdrop-filter: blur(5px);
+}
+
+#message-overlay.hidden {
+  display: none;
+}
+
+#message-text {
+  font-size: 4rem;
+  color: var(--secondary-color);
+  margin-bottom: 2rem;
+  text-transform: uppercase;
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* --- Crossup / Teleport Styles --- */
+.enemy.left-side {
+  right: auto;
+  left: 200px;
+  /* Move to left side */
+  transform: scaleX(-1);
+  /* Face right */
+}
+
+/* Teleport Animations */
+.enemy.teleport-out {
+  animation: sink 0.5s ease-in forwards;
+}
+
+@keyframes sink {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.enemy.teleport-in {
+  animation: rise 0.5s ease-out forwards;
+}
+
+@keyframes rise {
+  0% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* --- New Teleport Uppercut Animation --- */
+
+/* Right Side Enemy (Normal) */
+.enemy:not(.left-side).teleport-in.attacking-teleport-uppercut {
+  animation: teleportUppercutBodyRight 0.6s ease-out forwards !important;
+}
+
+@keyframes teleportUppercutBodyRight {
+  0% {
+    transform: translateY(100%) translateX(-120px);
+    opacity: 0;
+  }
+
+  30% {
+    transform: translateY(0) translateX(-120px);
+    opacity: 1;
+  }
+
+  /* Rise up close */
+  60% {
+    transform: translateY(0) translateX(-120px);
+  }
+
+  /* Hold */
+  100% {
+    transform: translateY(0) translateX(0);
+  }
+
+  /* Slide back */
+}
+
+/* Left Side Enemy (Scaled) */
+.enemy.left-side.teleport-in.attacking-teleport-uppercut {
+  animation: teleportUppercutBodyLeft 0.6s ease-out forwards !important;
+}
+
+@keyframes teleportUppercutBodyLeft {
+  0% {
+    transform: scaleX(-1) translateY(100%) translateX(-120px);
+    opacity: 0;
+  }
+
+  30% {
+    transform: scaleX(-1) translateY(0) translateX(-120px);
+    opacity: 1;
+  }
+
+  60% {
+    transform: scaleX(-1) translateY(0) translateX(-120px);
+  }
+
+  100% {
+    transform: scaleX(-1) translateY(0) translateX(0);
+  }
+}
+
+/* Curved Blade Weapon Style */
+.enemy.attacking-teleport-uppercut .weapon {
+  width: 30px;
+  height: 100px;
+  background: var(--secondary-color);
+  border-radius: 100% 50% 0 0;
+  /* Curved tip */
+  left: -60px;
+  top: 20px;
+  animation: uppercutBlade 0.8s ease-out forwards;
+  box-shadow: 0 0 20px var(--secondary-color);
+}
+
+@keyframes uppercutBlade {
+  0% {
+    transform: translateY(50px) rotate(-45deg);
+    opacity: 0;
+  }
+
+  30% {
+    transform: translateY(-50px) rotate(0deg);
+    opacity: 1;
+  }
+
+  60% {
+    transform: translateY(-50px) rotate(0deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-50px) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+/* ===== ATTACK GAME ===== */
+.attack-game {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.attack-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.attack-header h2 {
+  margin: 0 0 1rem 0;
+  font-size: 1.5rem;
+  color: #fff;
+}
+
+.timer-bar {
+  position: relative;
+  width: 500px;
+  height: 60px;
+  background: rgba(0, 0, 0, 0.5);
+  border: 3px solid #fff;
+  border-radius: 30px;
+  overflow: hidden;
+  box-shadow: 0 0 20px rgba(100, 108, 255, 0.5);
+}
+
+.timer-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-color), #00ffff);
+  transition: width 0.05s linear;
+  border-radius: 30px;
+}
+
+.timer-text {
+  position: relative;
+  z-index: 10;
+  line-height: 54px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #000;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+}
+
+.attack-arena {
+  display: grid;
+  grid-template-columns: 150px 150px 150px;
+  grid-template-rows: 150px 150px 150px;
+  gap: 2rem;
+  position: relative;
+}
+
+.key-button {
+  width: 150px;
+  height: 150px;
+  background: rgba(100, 180, 255, 0.8);
+  border: 3px solid rgba(100, 180, 255, 1);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  font-weight: 900;
+  color: #000;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Key positioning */
+.attack-arena .key-button:nth-child(1) {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* U */
+.attack-arena .key-button:nth-child(2) {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* I */
+.attack-arena .key-button:nth-child(3) {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+/* H */
+.attack-arena .key-button:nth-child(5) {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+/* K */
+.attack-arena .key-button:nth-child(6) {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+/* N */
+.attack-arena .key-button:nth-child(7) {
+  grid-column: 3;
+  grid-row: 3;
+}
+
+/* M */
+
+.player-center {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.player-icon {
+  width: 60px;
+  height: 120px;
+  background: rgba(100, 180, 255, 0.9);
+  border-radius: 30px 30px 10px 10px;
+  position: relative;
+  box-shadow: 0 4px 20px rgba(100, 180, 255, 0.5);
+}
+
+.player-icon::before {
+  content: '';
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 40px;
+  background: rgba(100, 180, 255, 0.9);
+  border-radius: 50%;
+}
+
+/* Active key (needs to be pressed) */
+.key-button.active {
+  background: rgba(255, 80, 80, 0.9);
+  border-color: #ff0000;
+  animation: pulse-attack 0.5s infinite;
+  box-shadow: 0 0 40px rgba(255, 0, 0, 0.8),
+    inset 0 0 20px rgba(255, 100, 100, 0.5);
+}
+
+.key-button.active::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  right: -10px;
+  bottom: -10px;
+  background: radial-gradient(circle, transparent 60%, rgba(255, 0, 0, 0.3) 70%, transparent 80%);
+  border-radius: 30px;
+  animation: spike-rotate 2s linear infinite;
+}
+
+@keyframes spike-rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-attack {
+
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 40px rgba(255, 0, 0, 0.8);
+  }
+
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 0 60px rgba(255, 0, 0, 1);
+  }
+}
+
+/* Success state */
+.key-button.success {
+  background: rgba(0, 255, 100, 0.9);
+  border-color: #00ff00;
+  transform: scale(0.9);
+}
+
+/* Error state */
+.key-button.error {
+  background: rgba(255, 255, 0, 0.9);
+  border-color: #ffff00;
+  animation: shake 0.2s;
+}
+
+@keyframes shake {
+
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-10px);
+  }
+
+  75% {
+    transform: translateX(10px);
+  }
+}
+
+/* ===== COMBO GAME ===== */
+.combo-game {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(circle at 50% 50%, #1a1a2e 0%, #000 100%);
+}
+
+.game-header {
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--glass-border);
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.score-display {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--accent-color);
+}
+
+.main-content {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 250px 1fr 200px;
+  overflow: hidden;
+}
+
+/* Level Select */
+.level-select {
+  background: rgba(0, 0, 0, 0.5);
+  border-right: 1px solid var(--glass-border);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.level-select h3 {
+  color: #888;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.level-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.level-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.level-item.active {
+  background: linear-gradient(90deg, rgba(100, 108, 255, 0.2), transparent);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 15px rgba(100, 108, 255, 0.1);
+}
+
+.level-item .icon {
+  font-size: 1.5rem;
+}
+
+.level-item .info {
+  display: flex;
+  flex-direction: column;
+}
+
+.level-item .name {
+  font-weight: 700;
+  color: #fff;
+}
+
+.level-item .desc {
+  font-size: 0.75rem;
+  color: #aaa;
+}
+
+/* Training Stage */
+.training-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-image:
+    linear-gradient(rgba(100, 108, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100, 108, 255, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.stage-overlay {
+  position: absolute;
+  top: 2rem;
+  width: 100%;
+  text-align: center;
+}
+
+#technique-name {
+  font-size: 2rem;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.5));
+}
+
+.input-display {
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 1rem 2rem;
+  border-radius: 1rem;
+  display: inline-block;
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+}
+
+.feedback {
+  margin-top: 1rem;
+  height: 2rem;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #888;
+}
+
+.feedback.success {
+  color: var(--accent-color);
+  text-shadow: 0 0 20px var(--accent-color);
+}
+
+.character-container {
+  width: 100%;
+  height: 300px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  border-bottom: 3px solid var(--glass-border);
+  margin-top: 100px;
+}
+
+.character {
+  width: 80px;
+  height: 150px;
+  background: var(--primary-color);
+  box-shadow: 0 0 30px var(--primary-color);
+  position: relative;
+  transition: transform 0.1s;
+}
+
+.character::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: -5px;
+  width: 20px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.character.action-anim {
+  animation: attackAnim 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  filter: brightness(2) drop-shadow(0 0 50px var(--accent-color));
+}
+
+@keyframes attackAnim {
+  0% {
+    transform: translateX(0) scale(1);
+  }
+
+  30% {
+    transform: translateX(50px) scale(1.1, 0.9);
+  }
+
+  50% {
+    transform: translateX(100px) scale(0.9, 1.1);
+  }
+
+  100% {
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* History Panel */
+.input-history-panel {
+  background: rgba(0, 0, 0, 0.8);
+  border-left: 1px solid var(--glass-border);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.input-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: hidden;
+  /* Auto scroll visually */
+}
+
+.input-entry {
+  font-size: 1.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  text-align: center;
+  font-family: monospace;
+}
+
+.pop-anim {
+  animation: pop 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.5);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.controls-guide {
+  margin-top: 2rem;
+  display: flex;
+  gap: 1.5rem;
+  color: #aaa;
+}
+
+.key-hint .key {
+  color: #fff;
+  font-weight: 700;
+  border: 1px solid #666;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-right: 5px;
+}
+
+/* Lock Style */
+.level-item.locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(1);
+}
+
+.level-item.locked:hover {
+  background: transparent;
+}
+
+.btn.danger {
+  border-color: rgba(255, 0, 85, 0.5);
+  margin-top: 1rem;
+}
+
+.btn.danger:hover {
+  background: var(--secondary-color);
+  box-shadow: 0 0 20px var(--secondary-color);
+  border-color: var(--secondary-color);
+}
+
+/* Login Modal */
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(8px);
+}
+
+.modal-content {
+  background: var(--panel-bg);
+  border: 2px solid var(--border-color);
+  padding: 3rem;
+  max-width: 500px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+  position: relative;
+  border: 1px solid var(--accent-color);
+}
+
+.modal-content h2 {
+  color: var(--text-color);
+  margin-bottom: 2rem;
+  font-size: 2.5rem;
+}
+
+.auth-input {
+  width: 100%;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid #444;
+  color: #fff;
+  font-family: inherit;
+  font-size: 1.2rem;
+}
+
+.auth-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 10px rgba(255, 0, 0, 0.2);
+}
+
+.close-modal {
+  position: absolute;
+  top: 1rem;
+  right: 1.5rem;
+  font-size: 2rem;
+  cursor: pointer;
+  color: #666;
+}
+
+.close-modal:hover {
+  color: #fff;
+}
